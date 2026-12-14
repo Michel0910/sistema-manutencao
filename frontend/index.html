@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Controle de Manutenção</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- TELA DE LOGIN / CADASTRO -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="card login-box">
+      <h2>⚙️ ManutControl</h2>
+      <p class="subtitle">Acesso ao Sistema de Manutenção</p>
+      <form id="login-form" class="stack-form">
+        <input type="email" id="login-email" placeholder="Seu e-mail" required />
+        <input type="password" id="login-password" placeholder="Sua senha (mín. 6 caracteres)" required />
+        <button type="submit" class="btn-primary">Entrar</button>
+        <button type="button" id="btn-register" class="btn-secondary">Criar Nova Conta</button>
+        <button type="button" id="btn-reset" class="btn-link">Esqueci minha senha</button>
+      </form>
+      <p id="login-feedback" class="feedback-msg"></p>
+    </div>
+  </div>
+
+  <!-- SISTEMA PRINCIPAL (Exibido após login) -->
+  <div id="app-screen" style="display: none;">
+    <header class="topbar">
+      <div class="container topbar-content">
+        <h1>⚙️ ManutControl</h1>
+        <nav class="nav-tabs">
+          <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+          <button class="tab-btn" data-tab="equipments">Equipamentos</button>
+          <button class="tab-btn" data-tab="workorders">Ordens de Serviço</button>
+          <button class="tab-btn" data-tab="cadastros">Cadastros Base</button>
+          <button class="tab-btn" data-tab="users">Usuários</button>
+        </nav>
+        <div class="user-info">
+          <span id="logged-user-email"></span>
+          <button id="btn-logout" class="btn-danger">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ABA 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content active">
+        <h2>Visão Geral da Operação</h2>
+        <div class="cards-grid">
+          <div class="stat-card card-green">
+            <span>Equipamentos Ativos</span>
+            <strong id="stat-ativos">0</strong>
+          </div>
+          <div class="stat-card card-yellow">
+            <span>Em Manutenção</span>
+            <strong id="stat-manutencao">0</strong>
+          </div>
+          <div class="stat-card card-blue">
+            <span>Ordens Preventivas</span>
+            <strong id="stat-preventivas">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: EQUIPAMENTOS -->
+      <section id="tab-equipments" class="tab-content">
+        <div class="section-header">
+          <h2>Equipamentos</h2>
+          <input type="text" id="search-equipment" placeholder="Buscar por nome ou patrimônio..." style="max-width: 300px;" />
+        </div>
+
+        <form id="form-equipment" class="card form-grid">
+          <input type="hidden" id="eq-id" />
+          <input type="text" id="eq-name" placeholder="Nome do equipamento" required />
+          <input type="text" id="eq-patrimony" placeholder="Nº Patrimônio (ex: PAT-001)" required />
+          <input type="date" id="eq-date" required />
+          <select id="eq-category" required>
+            <option value="">Selecione a Categoria...</option>
+          </select>
+          <select id="eq-location" required>
+            <option value="">Selecione o Local...</option>
+          </select>
+          <input type="url" id="eq-photo" placeholder="URL da Foto (opcional)" />
+          <button type="submit" id="btn-save-eq" class="btn-primary">Cadastrar Equipamento</button>
+          <button type="button" id="btn-cancel-eq" class="btn-secondary" style="display:none;">Cancelar Edição</button>
+        </form>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Patrimônio</th>
+                <th>Equipamento</th>
+                <th>Categoria</th>
+                <th>Local</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="table-equipments"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA 3: ORDENS DE SERVIÇO -->
+      <section id="tab-workorders" class="tab-content">
+        <h2>Ordens de Serviço</h2>
+
+        <form id="form-workorder" class="card form-grid">
+          <select id="wo-equipment" required>
+            <option value="">Selecione o Equipamento...</option>
+          </select>
+          <select id="wo-technician" required>
+            <option value="">Selecione o Técnico...</option>
+          </select>
+          <select id="wo-type">
+            <option value="CORRETIVA">Corretiva</option>
+            <option value="PREVENTIVA">Preventiva</option>
+          </select>
+          <select id="wo-priority">
+            <option value="MEDIA">Prioridade Média</option>
+            <option value="ALTA">Prioridade Alta</option>
+            <option value="BAIXA">Prioridade Baixa</option>
+          </select>
+          <input type="text" id="wo-description" placeholder="Descrição do problema ou serviço" required class="span-2" />
+          <button type="submit" class="btn-primary">Abrir Ordem de Serviço</button>
+        </form>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Equipamento</th>
+                <th>Técnico</th>
+                <th>Tipo / Prioridade</th>
+                <th>Descrição</th>
+                <th>Status</th>
+                <th>Atualizar / Excluir</th>
+              </tr>
+            </thead>
+            <tbody id="table-workorders"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ABA 4: CADASTROS BASE -->
+      <section id="tab-cadastros" class="tab-content">
+        <div class="two-cols">
+          <!-- Categorias -->
+          <div class="card">
+            <h3>Categorias</h3>
+            <form id="form-category" class="inline-form">
+              <input type="hidden" id="cat-id" />
+              <input type="text" id="cat-name" placeholder="Ex: Refrigeração, TI, Elétrica" required />
+              <button type="submit" id="btn-save-cat" class="btn-primary">Salvar</button>
+              <button type="button" id="btn-cancel-cat" class="btn-secondary" style="display:none;">X</button>
+            </form>
+            <ul id="list-categories" class="simple-list"></ul>
+          </div>
+
+          <!-- Técnicos -->
+          <div class="card">
+            <h3>Técnicos</h3>
+            <form id="form-technician" class="stack-form">
+              <input type="hidden" id="tech-id" />
+              <input type="text" id="tech-name" placeholder="Nome completo" required />
+              <input type="email" id="tech-email" placeholder="E-mail" required />
+              <input type="text" id="tech-phone" placeholder="Telefone" required />
+              <input type="text" id="tech-specialty" placeholder="Especialidade (ex: Mecânica)" required />
+              <button type="submit" id="btn-save-tech" class="btn-primary">Salvar Técnico</button>
+              <button type="button" id="btn-cancel-tech" class="btn-secondary" style="display:none;">Cancelar Edição</button>
+            </form>
+            <ul id="list-technicians" class="simple-list"></ul>
+          </div>
+        </div>
+
+        <!-- Locais com ViaCEP -->
+        <div class="card">
+          <h3>Locais / Unidades (Busca automática por CEP)</h3>
+          <form id="form-location" class="form-grid">
+            <input type="hidden" id="loc-id" />
+            <input type="text" id="loc-name" placeholder="Nome do Local (ex: Galpão B)" required />
+            <input type="text" id="loc-cep" placeholder="CEP (ex: 89801000)" maxlength="9" required />
+            <input type="text" id="loc-street" placeholder="Logradouro" required />
+            <input type="text" id="loc-number" placeholder="Número" required />
+            <input type="text" id="loc-district" placeholder="Bairro" required />
+            <input type="text" id="loc-city" placeholder="Cidade" required />
+            <input type="text" id="loc-state" placeholder="UF" maxlength="2" required />
+            <button type="submit" id="btn-save-loc" class="btn-primary">Salvar Local</button>
+            <button type="button" id="btn-cancel-loc" class="btn-secondary" style="display:none;">Cancelar Edição</button>
+          </form>
+          <ul id="list-locations" class="simple-list"></ul>
+        </div>
+      </section>
+
+      <!-- ABA 5: USUÁRIOS DO SISTEMA -->
+      <section id="tab-users" class="tab-content">
+        <h2>Usuários Cadastrados (Firebase)</h2>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>E-mail</th>
+                <th>Perfil</th>
+                <th>Data de Cadastro</th>
+              </tr>
+            </thead>
+            <tbody id="table-users"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- IMPORTANTE: type="module" para usar imports do Firebase -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

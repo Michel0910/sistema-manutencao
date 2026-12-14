@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Usuários (Para saber quem é ADMIN e quem é TECNICO)
+model User {
+  id          String   @id @default(uuid())
+  firebaseUid String   @unique
+  email       String   @unique
+  name        String
+  role        Role     @default(TECNICO)
+  createdAt   DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  TECNICO
+}
+
+// 2. Categorias de Equipamentos
+model Category {
+  id         String      @id @default(uuid())
+  name       String      @unique
+  equipments Equipment[]
+}
+
+// 3. Locais (Com campos prontos para o ViaCEP)
+model Location {
+  id         String      @id @default(uuid())
+  name       String      // Ex: Galpão A, Sala 02
+  cep        String
+  street     String      // Logradouro (ViaCEP)
+  number     String
+  district   String      // Bairro (ViaCEP)
+  city       String      // Cidade (ViaCEP)
+  state      String      // UF (ViaCEP)
+  equipments Equipment[]
+}
+
+// 4. Técnicos
+model Technician {
+  id         String      @id @default(uuid())
+  name       String
+  phone      String
+  email      String      @unique
+  specialty  String
+  workOrders WorkOrder[]
+}
+
+// 5. Equipamentos
+model Equipment {
+  id              String          @id @default(uuid())
+  name            String
+  patrimony       String          @unique
+  acquisitionDate DateTime
+  status          EquipmentStatus @default(ATIVO)
+  photoUrl        String?         // Link da foto salva no Supabase Storage
+  
+  // Relacionamentos (Chaves Estrangeiras)
+  categoryId      String
+  category        Category        @relation(fields: [categoryId], references: [id])
+  
+  locationId      String
+  location        Location        @relation(fields: [locationId], references: [id])
+  
+  workOrders      WorkOrder[]     // Histórico de manutenções deste equipamento
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+enum EquipmentStatus {
+  ATIVO
+  MANUTENCAO
+  INATIVO
+}
+
+// 6. Ordens de Serviço (Gera o Histórico automaticamente)
+model WorkOrder {
+  id           String      @id @default(uuid())
+  description  String
+  priority     Priority    @default(MEDIA)
+  type         OrderType   @default(CORRETIVA)
+  status       OrderStatus @default(ABERTA)
+  openedAt     DateTime    @default(now())
+  finishedAt   DateTime?   // Preenchido quando concluir a manutenção
+
+  // Relacionamentos
+  equipmentId  String
+  equipment    Equipment   @relation(fields: [equipmentId], references: [id])
+  
+  technicianId String
+  technician   Technician  @relation(fields: [technicianId], references: [id])
+}
+
+enum Priority {
+  BAIXA
+  MEDIA
+  ALTA
+}
+
+enum OrderType {
+  PREVENTIVA
+  CORRETIVA
+}
+
+enum OrderStatus {
+  ABERTA
+  EM_ANDAMENTO
+  CONCLUIDA
+}
