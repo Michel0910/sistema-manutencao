@@ -1,9 +1,9 @@
-import { auth } from "./firebase.js";
+﻿import { auth } from "./firebase.js";
 
-const API_URL = 'http://localhost:3000/api';
+const API_URL = 'https://sistema-manutencao-didg.onrender.com/api';
 
 async function request(endpoint, options = {}) {
-  // Pega o token JWT do usuário logado no Firebase
+  // Pega o token JWT do usuÃ¡rio logado no Firebase
   const token = auth.currentUser ? await auth.currentUser.getIdToken() : '';
 
   const response = await fetch(`${API_URL}${endpoint}`, {
@@ -19,13 +19,13 @@ async function request(endpoint, options = {}) {
 
   const data = await response.json();
   if (!response.ok) {
-    throw new Error(data.error || 'Erro na requisição');
+    throw new Error(data.error || 'Erro na requisiÃ§Ã£o');
   }
   return data;
 }
 
 export const api = {
-  // Usuários & Dashboard
+  // UsuÃ¡rios & Dashboard
   getMe: () => request('/users/me'),
   getUsers: () => request('/users'),
   getDashboard: () => request('/dashboard'),
@@ -42,7 +42,7 @@ export const api = {
   updateLocation: (id, data) => request(`/locations/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteLocation: (id) => request(`/locations/${id}`, { method: 'DELETE' }),
 
-  // Técnicos
+  // TÃ©cnicos
   getTechnicians: () => request('/technicians'),
   createTechnician: (data) => request('/technicians', { method: 'POST', body: JSON.stringify(data) }),
   updateTechnician: (id, data) => request(`/technicians/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
@@ -54,7 +54,7 @@ export const api = {
   updateEquipment: (id, data) => request(`/equipments/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteEquipment: (id) => request(`/equipments/${id}`, { method: 'DELETE' }),
 
-  // Ordens de Serviço
+  // Ordens de ServiÃ§o
   getWorkOrders: () => request('/work-orders'),
   createWorkOrder: (data) => request('/work-orders', { method: 'POST', body: JSON.stringify(data) }),
   updateWorkOrderStatus: (id, status) =>
